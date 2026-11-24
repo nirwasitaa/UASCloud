@@ -1,0 +1,13 @@
+# COCO 80-class IDs mengikuti indeks 0..79 yang digunakan bobot Ultralytics.
+# Mapping proxy hanya untuk eksplorasi M0, BUKAN padanan label produk 1:1.
+# Jangan menghitung metrik M0 yang setara dengan 5 kelas target dari proxy ini.
+# Ketika tidak ada padanan COCO yang defensibel, gunakan null.
+proxy_coco:
+  botol_air_mineral:
+    coco_id: 39
+    coco_name: bottle
+    limitation: "COCO bottle tidak membedakan merek/isi; botol belum tentu air mineral."
+  kemasan_mi_instan: null
+  kotak_biskuit: null
+  minuman_kaleng: null
+  kemasan_snack: null

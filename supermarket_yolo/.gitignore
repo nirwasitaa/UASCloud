@@ -1,0 +1,13 @@
+.venv/
+__pycache__/
+*.pyc
+.DS_Store
+runs/*
+!runs/.gitkeep
+outputs/*
+!outputs/.gitkeep
+*.pt
+*.onnx
+*.engine
+*.cache
+# Agar file pengujian tidak terunggah tidak sengaja, tambahkan dataset/ ke .gitignore bila perlu.

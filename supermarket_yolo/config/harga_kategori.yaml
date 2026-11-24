@@ -1,0 +1,9 @@
+# Estimasi contoh/rentang ilustratif (IDR), bukan harga produk sesungguhnya.
+# Sesuaikan dengan observasi harga lokal, ukuran dan merek.
+currency: IDR
+price_ranges:
+  botol_air_mineral: [3000, 12000]
+  kemasan_mi_instan: [2500, 7000]
+  kotak_biskuit: [8000, 35000]
+  minuman_kaleng: [5000, 15000]
+  kemasan_snack: [3000, 18000]

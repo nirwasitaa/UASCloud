@@ -1,0 +1,13 @@
+# Salin menjadi dataset/data.yaml lalu sesuaikan.
+# Urutan 'names' harus sama persis dengan id kelas pada file label.
+
+path: /content/dataset      # folder root dataset (path absolut lebih aman).
+                            # Lokal contoh: C:/proyek/dataset atau /home/user/dataset
+train: images/train
+val: images/val
+test: images/test           # opsional, tapi sangat disarankan
+
+names:
+  0: helm
+  1: rompi
+  2: sepatu_safety

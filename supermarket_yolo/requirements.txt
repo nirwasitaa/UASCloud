@@ -1,0 +1,8 @@
+# Validasi dataset (tahap 1)
+Pillow>=10.0
+PyYAML>=6.0
+# Digunakan pada tahap training/evaluasi/demo berikutnya
+ultralytics>=8.3
+streamlit>=1.40
+pandas>=2.0
+opencv-python>=4.8
