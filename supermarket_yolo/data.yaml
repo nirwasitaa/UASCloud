@@ -1,16 +1,19 @@
-# YOLO object detection dataset.
-# Tanpa `path`: Ultralytics menggunakan folder tempat file data.yaml berada.
-# Simpan data.yaml di ROOT proyek ini dan jalankan dari terminal VS Code.
-train: dataset/images/train
-val: dataset/images/val
-test: dataset/images/test
 
+# Dataset Supermarket YOLO
+path: dataset
+
+# Pembagian dataset
+train: images/train
+val: images/val
+test: images/test
+
+# Jumlah kelas
+nc: 5
+
+# Nama kelas
 names:
-  0: botol_air_mineral
-  1: kemasan_mi_instan
-  2: kotak_biskuit
-  3: minuman_kaleng
-  4: kemasan_snack
-
-# Dataset demo berada di dataset/images/demo dan sengaja TIDAK dimasukkan
-# dalam split train/val/test untuk mencegah kontaminasi evaluasi.
+  0: kotak_biskuit
+  1: kemasan_snack
+  2: minuman_kemasan
+  3: cokelat
+  4: permen
