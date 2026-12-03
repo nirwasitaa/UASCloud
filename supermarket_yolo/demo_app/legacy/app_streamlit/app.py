@@ -144,3 +144,163 @@ with tab_realtime:
         ctx.video_processor.conf = conf
         ctx.video_processor.iou = iou
         ctx.video_processor.imgsz = min(imgsz, 640)
+
+from pathlib import Path
+import tempfile
+import cv2
+import streamlit as st
+from ultralytics import YOLO
+
+st.divider()
+st.header("Upload Video - Perbandingan M0 vs M2")
+
+# Folder utama supermarket_yolo
+PROJECT_ROOT = Path(__file__).resolve().parents[3]
+
+M0_PATH = PROJECT_ROOT / "models/legacy/yolo26n.pt"
+
+M2_PATH = (
+    PROJECT_ROOT
+    / "runs/uas/m2_aug_seed42/weights/best.pt"
+)
+
+
+@st.cache_resource
+def load_video_model(model_path):
+    return YOLO(str(model_path))
+
+
+uploaded_video = st.file_uploader(
+    "Pilih video demo supermarket",
+    type=["mp4"],
+    key="video_demo_upload"
+)
+
+if uploaded_video is not None:
+
+    if not M0_PATH.exists():
+        st.error(f"Model M0 tidak ditemukan: {M0_PATH}")
+        st.stop()
+
+    if not M2_PATH.exists():
+        st.error(f"Model M2 tidak ditemukan: {M2_PATH}")
+        st.stop()
+
+    st.video(uploaded_video)
+
+    with tempfile.TemporaryDirectory() as temp_dir:
+
+        temp_path = Path(temp_dir) / "video_demo.mp4"
+        temp_path.write_bytes(uploaded_video.getvalue())
+
+        cap = cv2.VideoCapture(str(temp_path))
+
+        if not cap.isOpened():
+            st.error("Video gagal dibaca oleh OpenCV.")
+            st.stop()
+
+        total_frames = int(
+            cap.get(cv2.CAP_PROP_FRAME_COUNT)
+        )
+
+        fps = cap.get(cv2.CAP_PROP_FPS)
+
+        if fps <= 0 or total_frames <= 0:
+            cap.release()
+            st.error("Informasi frame video tidak valid.")
+            st.stop()
+
+        duration = total_frames / fps
+
+        st.success(
+            f"Video berhasil dimuat! "
+            f"Durasi: {duration:.2f} detik"
+        )
+
+        frame_number = st.slider(
+            "Pilih frame untuk dideteksi",
+            min_value=0,
+            max_value=total_frames - 1,
+            value=0,
+            step=1
+        )
+
+        cap.set(
+            cv2.CAP_PROP_POS_FRAMES,
+            frame_number
+        )
+
+        success, frame = cap.read()
+        cap.release()
+
+        if not success:
+            st.error("Frame video tidak berhasil dibaca.")
+            st.stop()
+
+        confidence = st.slider(
+            "Confidence video",
+            min_value=0.05,
+            max_value=0.95,
+            value=0.25,
+            step=0.05,
+            key="video_confidence"
+        )
+
+        if st.button("Deteksi Frame Video"):
+
+            model_m0 = load_video_model(M0_PATH)
+            model_m2 = load_video_model(M2_PATH)
+
+            with st.spinner("Menjalankan M0 dan M2..."):
+
+                result_m0 = model_m0.predict(
+                    source=frame,
+                    conf=confidence,
+                    imgsz=640,
+                    verbose=False
+                )[0]
+
+                result_m2 = model_m2.predict(
+                    source=frame,
+                    conf=confidence,
+                    imgsz=640,
+                    verbose=False
+                )[0]
+
+            col1, col2 = st.columns(2)
+
+            with col1:
+                st.subheader("M0 - Pretrained COCO")
+
+                st.image(
+                    result_m0.plot(),
+                    channels="BGR",
+                    use_container_width=True
+                )
+
+                st.metric(
+                    "Jumlah Deteksi M0",
+                    len(result_m0.boxes)
+                )
+
+            with col2:
+                st.subheader("M2 - Fine-Tuned")
+
+                st.image(
+                    result_m2.plot(),
+                    channels="BGR",
+                    use_container_width=True
+                )
+
+                st.metric(
+                    "Jumlah Deteksi M2",
+                    len(result_m2.boxes)
+                )
+
+            st.caption(
+                "M0 mendeteksi kelas COCO, "
+                "sedangkan M2 mendeteksi 5 kelas "
+                "produk supermarket. Jumlah deteksi "
+                "tidak dapat langsung dianggap "
+                "sebagai ukuran akurasi."
+            )

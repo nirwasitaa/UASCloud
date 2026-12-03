@@ -10,4 +10,7 @@ outputs/*
 *.onnx
 *.engine
 *.cache
+echo "dataset/videos/demo/video_demo.mp4" >> supermarket_yolo/.gitignore
 # Agar file pengujian tidak terunggah tidak sengaja, tambahkan dataset/ ke .gitignore bila perlu.
+
+/dataset/videos/demo/video_demo.mp4

@@ -1,0 +1,8 @@
+names:
+  0: kotak_biskuit
+  1: kemasan_snack
+  2: minuman_kemasan
+  3: cokelat
+  4: permen
+path: .
+train: train.txt
